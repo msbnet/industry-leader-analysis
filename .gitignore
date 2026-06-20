@@ -1,0 +1,34 @@
+# Git ignore rules for WorkBuddy skill
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# WorkBuddy runtime files
+.workbuddy/
+
+# Node modules (if any scripting is added)
+node_modules/
+
+# Python virtual environments
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# Build outputs
+dist/
+*.zip
+
+# Report outputs (example reports generated during testing)
+*_report_*.md
+*_interactive_*.html

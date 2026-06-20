@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{REPORT_TITLE}}</title>
+<style>
+  :root {
+    --bg-primary: #0f0f1a;
+    --bg-secondary: #1a1a2e;
+    --bg-card: rgba(26, 26, 46, 0.7);
+    --bg-card-hover: rgba(40, 40, 65, 0.8);
+    --border: rgba(255,255,255,0.08);
+    --border-active: rgba(100, 140, 255, 0.4);
+    --text-primary: #e8e8f0;
+    --text-secondary: #a0a0b8;
+    --text-muted: #6a6a80;
+    --accent: #648cff;
+    --accent-glow: rgba(100, 140, 255, 0.3);
+    --green: #4caf84;
+    --red: #e0556a;
+    --yellow: #e0c050;
+    --orange: #e08840;
+    --heat-3: #ff6b6b;
+    --heat-2: #ffa94d;
+    --heat-1: #ffd43b;
+    --glass-blur: blur(16px);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.25s ease;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Background grid pattern */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(100,140,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(100,140,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Header */
+  .header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(15,15,26,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-size: 1.25rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-meta {
+    font-size: 0.8rem; color: var(--text-secondary);
+  }
+
+  /* Tab Navigation */
+  .tab-nav {
+    position: sticky; top: 60px; z-index: 99;
+    background: rgba(15,15,26,0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+  }
+  .tab-nav-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; gap: 4px;
+  }
+  .tab-btn {
+    padding: 12px 20px; border: none; background: transparent;
+    color: var(--text-secondary); font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: var(--transition);
+  }
+  .tab-btn:hover { color: var(--text-primary); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Main Content */
+  .main {
+    max-width: 1400px; margin: 0 auto; padding: 28px 24px 60px;
+    position: relative; z-index: 1;
+  }
+
+  /* Section */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  /* Glass Card */
+  .card {
+    background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px; margin-bottom: 20px;
+    transition: var(--transition);
+  }
+  .card:hover { background: var(--bg-card-hover); border-color: var(--border-active); }
+
+  .card-title {
+    font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title .icon { font-size: 1.2rem; }
+
+  /* Section title */
+  .section-title {
+    font-size: 1.6rem; font-weight: 700; margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--text-primary), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .section-subtitle {
+    color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 0.88rem;
+  }
+  thead th {
+    background: rgba(100,140,255,0.1);
+    padding: 12px 14px; text-align: left; font-weight: 600;
+    color: var(--accent); border-bottom: 2px solid rgba(100,140,255,0.2);
+    cursor: pointer; user-select: none; white-space: nowrap;
+    transition: var(--transition);
+  }
+  thead th:hover { background: rgba(100,140,255,0.2); }
+  thead th .sort-icon { margin-left: 4px; opacity: 0.4; font-size: 0.7rem; }
+  thead th.sorted .sort-icon { opacity: 1; }
+  tbody td {
+    padding: 11px 14px; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: rgba(100,140,255,0.04); }
+  .text-right { text-align: right; }
+  .text-green { color: var(--green); }
+  .text-red { color: var(--red); }
+  .text-yellow { color: var(--yellow); }
+
+  /* Badges */
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 0.78rem; font-weight: 500;
+  }
+  .badge-risk-high { background: rgba(224,85,106,0.15); color: var(--red); }
+  .badge-risk-mid { background: rgba(224,192,80,0.15); color: var(--yellow); }
+  .badge-risk-low { background: rgba(76,175,132,0.15); color: var(--green); }
+  .badge-hot-3 { background: rgba(255,107,107,0.2); color: var(--heat-3); }
+  .badge-hot-2 { background: rgba(255,169,77,0.2); color: var(--heat-2); }
+  .badge-hot-1 { background: rgba(255,212,59,0.2); color: var(--heat-1); }
+  .badge-bullish { background: rgba(224,85,106,0.12); color: var(--red); }
+  .badge-bearish { background: rgba(76,175,132,0.12); color: var(--green); }
+  .badge-neutral { background: rgba(160,160,184,0.12); color: var(--text-secondary); }
+
+  /* Risk Matrix */
+  .risk-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .risk-item {
+    background: var(--bg-secondary); border-radius: var(--radius-sm);
+    padding: 16px; border-left: 3px solid transparent;
+    transition: var(--transition);
+  }
+  .risk-item.high { border-left-color: var(--red); }
+  .risk-item.mid { border-left-color: var(--yellow); }
+  .risk-item.low { border-left-color: var(--green); }
+  .risk-item .risk-name { font-weight: 600; margin-bottom: 4px; }
+  .risk-item .risk-desc { font-size: 0.82rem; color: var(--text-secondary); }
+  .risk-item .risk-level { font-size: 0.75rem; margin-top: 6px; }
+
+  /* Sentiment Timeline */
+  .sentiment-item {
+    display: flex; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid var(--border); align-items: flex-start;
+  }
+  .sentiment-date {
+    min-width: 90px; font-size: 0.8rem; color: var(--text-muted); padding-top: 2px;
+  }
+  .sentiment-body { flex:1; }
+  .sentiment-body .title { font-weight: 600; margin-bottom: 4px; }
+  .sentiment-body .desc { font-size: 0.84rem; color: var(--text-secondary); }
+  .sentiment-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  /* Score Bar */
+  .score-bar-wrap { margin: 8px 0; }
+  .score-bar-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .score-bar {
+    height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 4px; transition: width 0.6s ease;
+  }
+  .score-bar-fill.positive { background: linear-gradient(90deg, #e0556a, #ff6b6b); }
+  .score-bar-fill.negative { background: linear-gradient(90deg, #4caf84, #69db7c); }
+
+  /* Company detail section */
+  .company-header {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+  }
+  .company-code {
+    font-size: 0.82rem; color: var(--text-muted);
+    background: rgba(100,140,255,0.1); padding: 2px 10px; border-radius: 4px;
+  }
+  .company-badge {
+    font-size: 0.78rem; padding: 2px 10px; border-radius: 20px;
+    background: rgba(100,140,255,0.12); color: var(--accent);
+  }
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--bg-secondary); border-radius: var(--radius-sm);
+    padding: 14px; text-align: center;
+  }
+  .metric-value { font-size: 1.3rem; font-weight: 700; }
+  .metric-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+  .metric-change { font-size: 0.78rem; margin-top: 2px; }
+
+  /* Comparison Table interactive */
+  .filter-bar {
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .filter-input {
+    background: var(--bg-secondary); border: 1px solid var(--border);
+    color: var(--text-primary); padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 0.88rem; outline: none; min-width: 200px;
+    transition: var(--transition);
+  }
+  .filter-input:focus { border-color: var(--accent); }
+  .filter-select {
+    background: var(--bg-secondary); border: 1px solid var(--border);
+    color: var(--text-primary); padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 0.88rem; outline: none; cursor: pointer;
+  }
+
+  /* Toggle */
+  .toggle-group { display: flex; gap: 2px; }
+  .toggle-btn {
+    padding: 6px 14px; border: 1px solid var(--border); background: transparent;
+    color: var(--text-secondary); font-size: 0.82rem; cursor: pointer;
+    transition: var(--transition);
+  }
+  .toggle-btn:first-child { border-radius: 6px 0 0 6px; }
+  .toggle-btn:last-child { border-radius: 0 6px 6px 0; }
+  .toggle-btn.active { background: rgba(100,140,255,0.15); color: var(--accent); border-color: var(--accent); }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 0.82rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .tab-btn { padding: 10px 14px; font-size: 0.8rem; }
+    .card { padding: 16px; }
+    .risk-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: relative; cursor: help;
+    border-bottom: 1px dotted var(--text-muted);
+  }
+  .tooltip::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    background: var(--bg-secondary); color: var(--text-primary);
+    padding: 6px 12px; border-radius: 6px; font-size: 0.75rem;
+    white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; z-index: 10;
+    border: 1px solid var(--border);
+  }
+  .tooltip:hover::after { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">{{REPORT_TITLE_SHORT}}</div>
+    <div class="header-meta">分析日期：{{DATE}} | 数据来源：公开市场信息 | 仅供研究参考</div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="tab-overview">📊 行业概览</button>
+    <button class="tab-btn" data-tab="tab-companies">🏢 头部公司</button>
+    <button class="tab-btn" data-tab="tab-indices">📈 指数成分</button>
+    <button class="tab-btn" data-tab="tab-risks">⚠️ 风险矩阵</button>
+    <button class="tab-btn" data-tab="tab-sentiment">🔥 舆情热度</button>
+    <button class="tab-btn" data-tab="tab-evaluation">⭐ 综合评估</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ==================== TAB 1: 行业概览 ==================== -->
+  <div class="section active" id="tab-overview">
+    <h1 class="section-title">{{INDUSTRY_NAME}}行业头部上市公司深度分析</h1>
+    <p class="section-subtitle">{{INDUSTRY_DESC_ONE_LINER}}</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>行业现状</div>
+      <table>
+        <tbody id="overview-table">
+          <!-- FILL_OVERVIEW_TABLE -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🚀</span>关键驱动因素</div>
+      <div id="drivers-list">
+        <!-- FILL_DRIVERS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: 头部公司 ==================== -->
+  <div class="section" id="tab-companies">
+    <h2 class="section-title">头部公司一览</h2>
+    <p class="section-subtitle">按总市值排序，覆盖 {{COMPANY_COUNT}} 家核心标的（数据截至 {{DATE}}）</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏢</span>公司对比总表 <span style="font-weight:400;font-size:0.8rem;color:var(--text-muted);">（点击表头排序）</span></div>
+      <div class="filter-bar">
+        <input class="filter-input" id="company-filter" type="text" placeholder="🔍 搜索公司名称或代码...">
+        <select class="filter-select" id="sector-filter">
+          <option value="all">全部板块</option>
+          <!-- FILL_SECTOR_OPTIONS -->
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="company-table">
+          <thead>
+            <tr>
+              <th data-sort="num">#</th>
+              <th data-sort="name">公司名称</th>
+              <th data-sort="code">代码</th>
+              <th data-sort="sector">板块</th>
+              <th data-sort="mcap" class="text-right">市值(亿)</th>
+              <th data-sort="pe" class="text-right">PE(TTM)</th>
+              <th data-sort="pb" class="text-right">PB</th>
+              <th data-sort="biz">主营业务</th>
+              <th data-sort="position">细分地位</th>
+            </tr>
+          </thead>
+          <tbody id="company-table-body">
+            <!-- FILL_COMPANY_TABLE -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Company detail cards -->
+    <div id="company-details">
+      <!-- FILL_COMPANY_DETAILS -->
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: 指数成分 ==================== -->
+  <div class="section" id="tab-indices">
+    <h2 class="section-title">指数成分分析</h2>
+    <p class="section-subtitle">头部公司纳入主要指数情况一览</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span>指数覆盖矩阵</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>公司</th>
+              <th>沪深300</th>
+              <th>中证500</th>
+              <th>创业板指</th>
+              <th>科创50</th>
+              <th>行业主题指数</th>
+              <th>MSCI中国</th>
+            </tr>
+          </thead>
+          <tbody id="index-table-body">
+            <!-- FILL_INDEX_TABLE -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span>指数成分特征分析</div>
+      <div id="index-insights">
+        <!-- FILL_INDEX_INSIGHTS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: 风险矩阵 ==================== -->
+  <div class="section" id="tab-risks">
+    <h2 class="section-title">风险矩阵</h2>
+    <p class="section-subtitle">行业层面与公司层面的风险全景分析</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🌐</span>行业层面风险</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>风险类别</th><th>风险描述</th><th>严重程度</th><th>影响范围</th></tr>
+          </thead>
+          <tbody id="industry-risks-table">
+            <!-- FILL_INDUSTRY_RISKS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏢</span>公司层面风险明细</div>
+      <div class="filter-bar">
+        <input class="filter-input" id="risk-filter" type="text" placeholder="🔍 搜索公司或风险关键词...">
+      </div>
+      <div class="risk-grid" id="company-risks-grid">
+        <!-- FILL_COMPANY_RISKS -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⚖️</span>风险-机遇对照</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>公司</th><th>最大风险</th><th>最大机遇</th><th>风险收益比评估</th></tr>
+          </thead>
+          <tbody id="risk-opp-table">
+            <!-- FILL_RISK_OPP_TABLE -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: 舆情热度 ==================== -->
+  <div class="section" id="tab-sentiment">
+    <h2 class="section-title">舆情热度总览</h2>
+    <p class="section-subtitle">近期重大舆情事件追踪与综合评分</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔥</span>行业舆情概览</div>
+      <p id="sentiment-overview-text" style="font-size:0.95rem;">
+        <!-- FILL_SENTIMENT_OVERVIEW -->
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📰</span>重大舆情事件追踪</div>
+      <div id="sentiment-timeline">
+        <!-- FILL_SENTIMENT_TIMELINE -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>舆情-股价联动分析</div>
+      <div id="sentiment-linkage">
+        <!-- FILL_SENTIMENT_LINKAGE -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span>舆情综合评分</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>评分目标</th><th>利好维度</th><th>利好得分</th><th>利空维度</th><th>利空得分</th><th>综合得分</th></tr>
+          </thead>
+          <tbody id="sentiment-scores-table">
+            <!-- FILL_SENTIMENT_SCORES -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 6: 综合评估 ==================== -->
+  <div class="section" id="tab-evaluation">
+    <h2 class="section-title">综合评估与投资启示</h2>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>行业吸引力评分</div>
+      <div id="attractiveness-scores">
+        <!-- FILL_ATTRACTIVENESS -->
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⭐</span>公司排序与推荐关注</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>排序</th><th>公司</th><th>关注级别</th><th>核心逻辑</th></tr>
+          </thead>
+          <tbody id="recommendation-table">
+            <!-- FILL_RECOMMENDATIONS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span>关键跟踪指标</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>跟踪指标</th><th>跟踪频率</th><th>说明</th></tr>
+          </thead>
+          <tbody id="tracking-table">
+            <!-- FILL_TRACKING -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  ⚠️ <strong>免责声明</strong>：本报告基于公开信息整理，仅供参考，不构成任何投资建议。股市有风险，投资需谨慎。<br>
+  数据来源包括网络搜索结果和机构研报，可能存在时效性偏差，请以官方公告和最新财报为准。
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Table sorting
+document.querySelectorAll('thead th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const table = th.closest('table');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const colIdx = Array.from(th.parentElement.children).indexOf(th);
+    const sortKey = th.dataset.sort;
+    const isAsc = th.classList.contains('sorted-asc');
+
+    // Reset all headers
+    table.querySelectorAll('th').forEach(h => { h.classList.remove('sorted','sorted-asc','sorted-desc'); });
+    th.classList.add('sorted', isAsc ? 'sorted-desc' : 'sorted-asc');
+
+    rows.sort((a, b) => {
+      let va = a.children[colIdx]?.textContent.trim() || '';
+      let vb = b.children[colIdx]?.textContent.trim() || '';
+
+      // Numeric sort for certain keys
+      if (['num','mcap','pe','pb'].includes(sortKey)) {
+        va = parseFloat(va.replace(/[,，%¥万亿]/g,'')) || 0;
+        vb = parseFloat(vb.replace(/[,，%¥万亿]/g,'')) || 0;
+      }
+
+      if (va < vb) return isAsc ? 1 : -1;
+      if (va > vb) return isAsc ? -1 : 1;
+      return 0;
+    });
+
+    rows.forEach(r => tbody.appendChild(r));
+  });
+});
+
+// Company filter
+const companyFilter = document.getElementById('company-filter');
+const sectorFilter = document.getElementById('sector-filter');
+if (companyFilter || sectorFilter) {
+  function applyFilters() {
+    const nameQ = (companyFilter?.value || '').toLowerCase();
+    const sectorQ = sectorFilter?.value || 'all';
+    document.querySelectorAll('#company-table-body tr').forEach(row => {
+      const name = row.children[1]?.textContent.toLowerCase() || '';
+      const code = row.children[2]?.textContent.toLowerCase() || '';
+      const sector = row.children[3]?.textContent.trim() || '';
+      const matchName = !nameQ || name.includes(nameQ) || code.includes(nameQ);
+      const matchSector = sectorQ === 'all' || sector === sectorQ;
+      row.style.display = (matchName && matchSector) ? '' : 'none';
+    });
+  }
+  companyFilter?.addEventListener('input', applyFilters);
+  sectorFilter?.addEventListener('change', applyFilters);
+}
+
+// Risk filter
+const riskFilter = document.getElementById('risk-filter');
+riskFilter?.addEventListener('input', () => {
+  const q = riskFilter.value.toLowerCase();
+  document.querySelectorAll('#company-risks-grid .risk-item').forEach(item => {
+    item.style.display = (!q || item.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+});
+
+// Show first tab on load
+document.querySelector('.tab-btn.active')?.click();
+</script>
+</body>
+</html>
